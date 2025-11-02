@@ -168,12 +168,23 @@ namespace Movies.ViewModels
         private async Task EditMovie()
         {
             if (SelectedMovie == null) return;
-            await Application.Current.MainPage.Navigation.PushAsync(new EditPage(SelectedMovie, "Film", "Edit"));
+            await Application.Current.MainPage.Navigation.PushAsync(new EditPage(selectedMovie, "Film", "Edit"));
         }
 
         private async Task DeleteMovie()
         {
-            if (!IsMovieSelected) return;
+            if (!IsMovieSelected)
+                return;
+
+            bool confirm = await Application.Current.MainPage.DisplayAlert(
+                "Подтверждение удаления",
+                $"Вы действительно хотите удалить фильм \"{SelectedMovie.Title}\"?",
+                "Да",
+                "Нет");
+
+            if (!confirm)
+                return;
+
             await data.DeleteMovieAsync(SelectedMovie.Id);
             Movies.Remove(SelectedMovie);
             SelectedMovie = null;
@@ -187,16 +198,26 @@ namespace Movies.ViewModels
         private async Task EditDirector()
         {
             if (SelectedDirector == null) return;
-            await Application.Current.MainPage.Navigation.PushAsync(new EditPage(SelectedDirector, "Director", "Edit"));
+            await Application.Current.MainPage.Navigation.PushAsync(new EditPage(selectedDirector, "Director", "Edit"));
         }
 
         private async Task DeleteDirector()
         {
-            if (!IsDirectorSelected) return;
+            if (!IsDirectorSelected)
+                return;
+
+            bool confirm = await Application.Current.MainPage.DisplayAlert(
+                "Подтверждение удаления",
+                $"Вы действительно хотите удалить режиссера \"{SelectedDirector.Name}\"?",
+                "Да",
+                "Нет");
+
+            if (!confirm)
+                return;
 
             var (success, errorMessage) = await data.DeleteDirectorAsync(SelectedDirector.Id);
             if (!success)
-            {                
+            {
                 await Application.Current.MainPage.DisplayAlert("Ошибка", errorMessage, "OK");
                 return;
             }

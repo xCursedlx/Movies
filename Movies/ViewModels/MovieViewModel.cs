@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Maui.Controls;
+﻿using Microsoft.Maui.Controls;
 using Movies.Help;
 using Movies.Models;
 using Movies.Services;
@@ -45,9 +44,9 @@ namespace Movies.ViewModels
 
         public ObservableCollection<string> Genres { get; private set; }
         public ObservableCollection<Director> Directors { get; private set; } = new ObservableCollection<Director>();
-
-
+        private Movie originalMovie;
         public ICommand SaveCommand { get; private set; }
+        public ICommand ResetCommand { get; }
 
         public MovieViewModel()
         {
@@ -55,20 +54,86 @@ namespace Movies.ViewModels
             Genres = new ObservableCollection<string>();
             Directors = new ObservableCollection<Director>();
             SaveCommand = new Command(async () => await SaveAsync());
+            ResetCommand = new Command(() => ResetFields());
         }
+        
 
-        public async Task LoadDataAsync()
+        public async Task LoadDataAsync(Movie movieToEdit)
         {
             Genres.Clear();
             foreach (var genre in Genre.Genres)
                 Genres.Add(genre);
 
+            var directorsList = await data.GetDirectorsAsync();
             Directors.Clear();
-            var loadedDirectors = await data.GetDirectorsAsync();
-            foreach (var director in loadedDirectors)
-                Directors.Add(director);
-           
-            Debug.WriteLine($"Loaded directors count: {Directors.Count}");
+            foreach (var d in directorsList)
+                Directors.Add(d);
+
+            if (movieToEdit != null)
+            {
+                originalMovie = CloneMovie(movieToEdit);
+                Movie = movieToEdit;
+
+                SelectedGenreIndex = Genres.IndexOf(Movie.Genre);
+                SelectedDirectorIndex = Directors.IndexOf(Directors.FirstOrDefault(d => d.Id == Movie.Director?.Id));
+            }
+            else
+            {
+                Movie = new Movie();
+                originalMovie = CloneMovie(Movie);
+            }
+            OnPropertyChanged(nameof(Movie));
+        }
+
+        private Movie CloneMovie(Movie source)
+        {
+            return new Movie
+            {
+                Id = source.Id,
+                Title = source.Title,
+                Year = source.Year,
+                Rating = source.Rating,
+                IsReleased = source.IsReleased,
+                Duration = source.Duration,
+                Genre = source.Genre,
+                Director = source.Director,
+                DirectorId = source.DirectorId
+            };
+        }
+
+        private int selectedGenreIndex = -1;
+        public int SelectedGenreIndex
+        {
+            get => selectedGenreIndex;
+            set
+            {
+                if (selectedGenreIndex != value)
+                {
+                    selectedGenreIndex = value;
+                    OnPropertyChanged();
+                    if (Genres != null && selectedGenreIndex >= 0 && selectedGenreIndex < Genres.Count)
+                    {
+                        Movie.Genre = Genres[selectedGenreIndex];
+                    }
+                }
+            }
+        }
+        private int selectedDirectorIndex = -1;
+        public int SelectedDirectorIndex
+        {
+            get => selectedDirectorIndex;
+            set
+            {
+                if (selectedDirectorIndex != value)
+                {
+                    selectedDirectorIndex = value;
+                    OnPropertyChanged();
+                    if (Directors != null && selectedDirectorIndex >= 0 && selectedDirectorIndex < Directors.Count)
+                    {
+                        Movie.Director = Directors[selectedDirectorIndex];
+                    }
+                }
+            }
         }
 
 
@@ -80,6 +145,28 @@ namespace Movies.ViewModels
                 await data.AddMovieAsync(Movie);
             else
                 await data.EditMovieAsync(Movie);
+
+           
+        }
+        private void ResetFields()
+        {
+            if (originalMovie != null)
+            {
+                Movie = CloneMovie(originalMovie);
+
+                SelectedGenreIndex = Genres.IndexOf(Movie.Genre);
+                SelectedDirectorIndex = Directors.IndexOf(Directors.FirstOrDefault(d => d.Id == Movie.Director?.Id));
+
+                OnPropertyChanged(nameof(Movie));
+            }
+            else
+            {
+                Movie = new Movie();
+                SelectedGenreIndex = -1;
+                SelectedDirectorIndex = -1;
+
+                OnPropertyChanged(nameof(Movie));
+            }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

@@ -13,26 +13,25 @@
         <Entry Text="{Binding Movie.Title, Mode=TwoWay}" Placeholder="Введите название" />
 
         <Label Text="Год выпуска" FontAttributes="Bold" />
-        <Entry Text="{Binding Movie.Year, Mode=TwoWay}" Keyboard="Numeric" Placeholder="Введите год" />
+        <Entry x:Name ="lol" Text="{Binding Movie.Year, Mode=TwoWay}" Keyboard="Numeric" Placeholder="Введите год" />
 
                 <Label Text="Рейтинг" FontAttributes="Bold" />
-                <Slider Minimum="0" Maximum="10" Value="{Binding Movie.Rating, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
-                    <Label Text="{Binding Movie.Rating, StringFormat='{0:F1}'}" WidthRequest="60" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                <Slider x:Name="movSl" Minimum="0" Maximum="10" Value="{Binding Movie.Rating, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+                <Label Text="{Binding Source={x:Reference movSl}, Path=Value, StringFormat='{0:F1}'}" WidthRequest="60" HorizontalTextAlignment="Center" VerticalOptions="Center" />
 
                     <Label Text="Выпущен" FontAttributes="Bold" />
         <Switch IsToggled="{Binding Movie.IsReleased, Mode=TwoWay}" />
 
                 <Label Text="Длительность (минуты)" FontAttributes="Bold" />
-                <Stepper Minimum="0" Maximum="300" Increment="5" Value="{Binding Movie.Duration, Mode=TwoWay}" />
-                <Label Text="{Binding Movie.Duration}" WidthRequest="50" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                <Stepper x:Name ="movSt" Minimum="0" Maximum="300" Increment="5" Value="{Binding Movie.Duration, Mode=TwoWay}" />
+                <Label Text="{Binding Source={x:Reference movSt}, Path=Value, StringFormat='{0}'}" WidthRequest="50" HorizontalTextAlignment="Center" VerticalOptions="Center" />
 
                 <Label Text="Жанр" FontAttributes="Bold" />
-        <Picker ItemsSource="{Binding Genres}" SelectedItem="{Binding Movie.Genre, Mode=TwoWay}" />
+                <Picker ItemsSource="{Binding Genres}" SelectedIndex="{Binding SelectedGenreIndex, Mode=TwoWay}" />
 
-        <Label Text="Режиссер" FontAttributes="Bold" />
-        <Picker ItemsSource="{Binding Directors}" ItemDisplayBinding="{Binding Name}" SelectedItem="{Binding Movie.Director, Mode=TwoWay}" />
-
-      </StackLayout>
+                <Label Text="Режиссер" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Directors}" ItemDisplayBinding="{Binding Name}" SelectedIndex="{Binding SelectedDirectorIndex, Mode=TwoWay}" />
+            </StackLayout>
 
       <StackLayout IsVisible="{Binding IsDirector}" Spacing="15">
 
@@ -46,16 +45,17 @@
         <Switch IsToggled="{Binding Director.IsActive, Mode=TwoWay}" />
 
                 <Label Text="Количество наград" FontAttributes="Bold" />
-                <Stepper Minimum="0" Maximum="100" Increment="1" Value="{Binding Director.NumberOfAwards, Mode=TwoWay}" />
-                <Label Text="{Binding Director.NumberOfAwards}" WidthRequest="50" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                <Stepper x:Name="dirSt" Minimum="0" Maximum="100" Increment="1" Value="{Binding Director.NumberOfAwards, Mode=TwoWay}" />
+                <Label Text="{Binding Source={x:Reference dirSt}, Path=Value, StringFormat='{0}'}" WidthRequest="50" HorizontalTextAlignment="Center" VerticalOptions="Center" />
 
                 <Label Text="Основной жанр" FontAttributes="Bold" />
-        <Picker ItemsSource="{Binding Genres}" SelectedItem="{Binding Director.MainGenre, Mode=TwoWay}" />
+                <Picker ItemsSource="{Binding Genres}" SelectedIndex="{Binding SelectedMainGenreIndex, Mode=TwoWay}" />
 
-      </StackLayout>
+            </StackLayout>
 
       <Button Text="Сохранить" BackgroundColor="#2196F3" TextColor="White" CornerRadius="8" HeightRequest="48" Command="{Binding SaveCommand}" />
+            <Button Text="Очистить" Command="{Binding ResetCommand}" BackgroundColor="DarkRed" />
 
-    </VerticalStackLayout>
+        </VerticalStackLayout>
   </ScrollView>
 </ContentPage>

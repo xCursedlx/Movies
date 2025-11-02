@@ -1,9 +1,12 @@
-﻿using Movies.Models;
+﻿
+using Movies.Help;
+using Movies.Models;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+
 
 namespace Movies.Services
 {
@@ -55,7 +58,7 @@ namespace Movies.Services
             return Task.FromResult(new List<string>(Genre.Genres));
         }
 
-        public Task<List<Movie>> GetMoviesAsync() => Task.FromResult(movies);
+        public async Task<List<Movie>> GetMoviesAsync() => await LoadAsync<Movie>(moviesFilePath);
 
         public Task<Movie> GetMovieByIdAsync(int id) =>
             Task.FromResult(movies.FirstOrDefault(m => m.Id == id));
@@ -63,16 +66,39 @@ namespace Movies.Services
 
         public async Task AddMovieAsync(Movie movie)
         {
-            movies = await LoadAsync<Movie>(moviesFilePath);
+            if (movie.Title == "" || movie.Year < 1500 || movie.Duration == null || movie.Genre == null || movie.Director == null)
+            {
+                Application.Current.MainPage.DisplayAlert("Ошибка", " Не все данные введены корректно", "OK");
+                return;
+            }
+            if (movie.IsReleased == true && movie.Year > 2025)
+            {
+                Application.Current.MainPage.DisplayAlert("Ошибка", "Фильм из будущего выпущен?", "OK");
+                return;
+            }
+            movies = await GetMoviesAsync();
             movie.DirectorId = movie.Director.Id;
             movie.Id = movies.Any() ? movies.Max(m => m.Id) + 1 : 1;
             movies.Add(movie);
             await SaveMoviesAsync();
+            await Application.Current.MainPage.DisplayAlert("Сохранено", "Фильм успешно сохранён", "OK");
         }
 
 
         public async Task EditMovieAsync(Movie movie)
         {
+            if (movie.Title == "" || movie.Year < 1500 || movie.Duration == null || movie.Genre == null || movie.Director == null)
+            {
+                Application.Current.MainPage.DisplayAlert("Ошибка", " Не все данные введены корректно", "OK");
+                return;
+            }
+            if (movie.IsReleased == true && movie.Year > 2025)
+            {
+                Application.Current.MainPage.DisplayAlert("Ошибка", "Фильм из будущего выпущен?", "OK");
+                return;
+            }
+            movies = await GetMoviesAsync();
+            if (movie.Director == null || movie.Genre == null) return;
             movie.DirectorId = movie.Director.Id;
             var existing = movies.FirstOrDefault(m => m.Id == movie.Id);
             if (existing != null)
@@ -80,6 +106,7 @@ namespace Movies.Services
                 int index = movies.IndexOf(existing);
                 movies[index] = movie;
                 await SaveMoviesAsync();
+                await Application.Current.MainPage.DisplayAlert("Сохранено", "Фильм успешно сохранён", "OK");
             }
         }
 
@@ -100,21 +127,36 @@ namespace Movies.Services
 
         public async Task AddDirectorAsync(Director director)
         {
-            directors = await LoadAsync<Director>(directorsFilePath);
+            
+            if (director.Name == "" || director.BirthYear <= 1500 || director.BirthYear >= 2018 || director.MainGenre == null)
+            {
+                Application.Current.MainPage.DisplayAlert("Ошибка", " Не все данные введены корректно", "OK");
+                return;
+            }
+            directors = await GetDirectorsAsync();
             director.Id = directors.Any() ? directors.Max(d => d.Id) + 1 : 1;
             directors.Add(director);
             await SaveDirectorsAsync();
+            await Application.Current.MainPage.DisplayAlert("Сохранено", "Режиссер успешно сохранён", "OK");
         }
 
 
         public async Task EditDirectorAsync(Director director)
         {
+            if (director.Name == "" || director.BirthYear <= 1500 || director.BirthYear >= 2018 || director.MainGenre == null)
+            {
+                Application.Current.MainPage.DisplayAlert("Ошибка", " Не все данные введены корректно", "OK");
+                return;
+            }
+            directors = await GetDirectorsAsync();
+            if (director.MainGenre == null) return;
             var existing = directors.FirstOrDefault(d => d.Id == director.Id);
             if (existing != null)
             {
                 int index = directors.IndexOf(existing);
                 directors[index] = director;
                 await SaveDirectorsAsync();
+                await Application.Current.MainPage.DisplayAlert("Сохранено", "Режиссер успешно сохранён", "OK");
             }
         }
 
@@ -146,6 +188,7 @@ namespace Movies.Services
         {
             using var stream = File.Create(moviesFilePath);
             await JsonSerializer.SerializeAsync(stream, movies, new JsonSerializerOptions { WriteIndented = true });
+
         }
 
         private async Task SaveDirectorsAsync()

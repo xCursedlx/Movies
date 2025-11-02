@@ -44,20 +44,23 @@ namespace Movies.ViewModels
             get => isDirector;
             set { isDirector = value; OnPropertyChanged(); }
         }
+        private Director originalDirector;
 
         public ObservableCollection<Director> Directors { get; private set; } = new ObservableCollection<Director>();
 
         public ObservableCollection<string> Genres { get; set; } = new ObservableCollection<string>();
 
         public ICommand SaveCommand { get; }
+        public ICommand ResetCommand { get; }
 
         public DirectorViewModel()
         {
             Director = new Director();
             SaveCommand = new Command(async () => await SaveAsync());
+            ResetCommand = new Command(ResetFields);
         }
 
-        public async Task LoadDirectorsAsync()
+        public async Task LoadDirectorsAsync(Director directorToEdit)
         {
             Genres.Clear();
             foreach (var genre in Genre.Genres)
@@ -67,6 +70,20 @@ namespace Movies.ViewModels
             Directors.Clear();
             foreach (var d in directorsList)
                 Directors.Add(d);
+
+            if (directorToEdit != null)
+            {
+                originalDirector = CloneDirector(directorToEdit);
+                Director = directorToEdit;
+
+                SelectedMainGenreIndex = Genres.IndexOf(Director.MainGenre);
+            }
+            else
+            {
+                Director = new Director();
+                originalDirector = CloneDirector(Director);
+            }
+            OnPropertyChanged(nameof(Director));
         }
 
         private async Task SaveAsync()
@@ -78,8 +95,54 @@ namespace Movies.ViewModels
             else
                 await data.EditDirectorAsync(Director);
 
-            await LoadDirectorsAsync();
         }
+        private int selectedMainGenreIndex = -1;
+        public int SelectedMainGenreIndex
+        {
+            get => selectedMainGenreIndex;
+            set
+            {
+                if (selectedMainGenreIndex != value)
+                {
+                    selectedMainGenreIndex = value;
+                    OnPropertyChanged();
+                    if (Genres != null && selectedMainGenreIndex >= 0 && selectedMainGenreIndex < Genres.Count)
+                    {
+                        Director.MainGenre = Genres[selectedMainGenreIndex];
+                    }
+                }
+            }
+        }
+
+        private void ResetFields()
+        {
+            if (originalDirector != null)
+            {
+                Director = CloneDirector(originalDirector);
+                SelectedMainGenreIndex = Genres.IndexOf(Director.MainGenre);
+                OnPropertyChanged(nameof(Director));
+            }
+            else
+            {
+                Director = new Director();
+                SelectedMainGenreIndex = -1;
+                OnPropertyChanged(nameof(Director));
+            }
+        }
+
+        private Director CloneDirector(Director source)
+        {
+            return new Director
+            {
+                Id = source.Id,
+                Name = source.Name,
+                BirthYear = source.BirthYear,
+                IsActive = source.IsActive,
+                NumberOfAwards = source.NumberOfAwards,
+                MainGenre = source.MainGenre
+            };
+        }
+
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string propertyName = "") =>

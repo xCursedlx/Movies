@@ -1,4 +1,5 @@
-﻿using Movies.Models;
+﻿
+using Movies.Models;
 using Movies.Services;
 using Movies.ViewModels;
 
@@ -16,6 +17,7 @@ namespace Movies.Views
                 vm.IsFilm = true;
                 vm.IsDirector = false;
                 vm.PageTitle = mode == "Add" ? "Добавить фильм" : "Редактировать фильм";
+                
                 if (item != null)
                     vm.Movie = (Movie)item;
                 BindingContext = vm;
@@ -37,11 +39,11 @@ namespace Movies.Views
             base.OnAppearing();
             if (BindingContext is MovieViewModel movieVm)
             {
-                await movieVm.LoadDataAsync();
+                await movieVm.LoadDataAsync(movieVm.Movie);
             }
             else if (BindingContext is DirectorViewModel directorVm)
             {
-                await directorVm.LoadDirectorsAsync();
+                await directorVm.LoadDirectorsAsync(directorVm.Director);
             }
         }
     }
