@@ -1,0 +1,107 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movies.Views.MainPage"
+             Title="Каталог фильмов">
+
+
+    <ScrollView>
+        <VerticalStackLayout Padding="10" Spacing="12">
+
+            <Label Text="Рекомендуемые фильмы" 
+             Style="{StaticResource TitleLabelStyle}" 
+             HorizontalOptions="Center" />
+
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Button Text="За 5 лет" Command="{Binding Show5YearsCommand}" />
+                <Button Text="За 10 лет" Command="{Binding Show10YearsCommand}" />
+                <Button Text="За 15 лет" Command="{Binding Show15YearsCommand}" />
+            </HorizontalStackLayout>
+
+            <CarouselView ItemsSource="{Binding SelectedFeaturedMovies}"
+                    HeightRequest="220"
+                    Margin="0,10,0,10">
+                <CarouselView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame BorderColor="LightGray" 
+                               CornerRadius="10" 
+                               Padding="12" 
+                               Margin="5"
+                               HasShadow="True">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="18" />
+                                <Label Text="{Binding Year}" FontSize="14" />
+                                <Label Text="{Binding Genre}" FontSize="14" />
+                                <Label Text="Рейтинг: " FontSize="14" HorizontalOptions="Start" />
+                                <Label Text="{Binding Rating}" FontSize="14" HorizontalOptions="Start" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CarouselView.ItemTemplate>
+            </CarouselView>
+
+
+
+            <Label Text="Все фильмы" 
+             Style="{StaticResource SectionHeaderStyle}" />
+
+            <CollectionView ItemsSource="{Binding Movies}"
+                      SelectionMode="Single"
+                      SelectedItem="{Binding SelectedMovie}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame BorderColor="LightGray" Padding="8" Margin="4">
+                            <HorizontalStackLayout>
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                    <Label Text="{Binding DirectorName}" FontSize="12" TextColor="Gray"/>
+                                </VerticalStackLayout>
+                                <Label Text="{Binding Year}" HorizontalOptions="EndAndExpand" />
+                            </HorizontalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <HorizontalStackLayout Spacing="8" Margin="0,10,0,0">
+                <Button Text="Добавить" Command="{Binding AddMovieCommand}" />
+                <Button Text="Редактировать" Command="{Binding EditMovieCommand}" IsEnabled="{Binding IsMovieSelected}" />
+                <Button Text="Удалить" Command="{Binding DeleteMovieCommand}" IsEnabled="{Binding IsMovieSelected}" />
+            </HorizontalStackLayout>
+
+           
+            
+            <Label Text="Режиссеры" 
+             Style="{StaticResource SectionHeaderStyle}" Margin="0,20,0,0" />
+
+            <ListView ItemsSource="{Binding Directors}" HasUnevenRows="True" SeparatorVisibility="Default">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell>
+                            <Grid Padding="10" ColumnSpacing="15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="1*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Label Text="{Binding Name}" Grid.Column="0" FontSize="18" FontAttributes="Bold" />
+                                <Label Text="{Binding BirthYear}" Grid.Column="1" FontSize="16" HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding MainGenre}" Grid.Column="2" FontSize="16" />
+
+                            </Grid>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="Добавить" Command="{Binding AddDirectorCommand}" />
+                <Button Text="Редактировать" Command="{Binding EditDirectorCommand}" IsEnabled="{Binding IsDirectorSelected}" />
+                <Button Text="Удалить" Command="{Binding DeleteDirectorCommand}" IsEnabled="{Binding IsDirectorSelected}" />
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+
+</ContentPage>

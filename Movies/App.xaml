@@ -1,0 +1,79 @@
+﻿<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movies"
+             xmlns:converters="clr-namespace:Movies.Help"
+             x:Class="Movies.App">
+    <Application.Resources>
+        <ResourceDictionary>
+
+            <Style x:Key="TitleLabelStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="24"/>
+                <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="TextColor" Value="#333333"/>
+                <Setter Property="HorizontalOptions" Value="Center"/>
+                <Setter Property="Margin" Value="10"/>
+            </Style>
+
+            <Style x:Key="SectionHeaderStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="20"/>
+                <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="TextColor" Value="#555555"/>
+                <Setter Property="Margin" Value="8,16,8,4"/>
+            </Style>
+
+            <Style TargetType="Label">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="TextColor" Value="#333333" />
+                <Setter Property="Margin" Value="2" />
+            </Style>
+
+            <Style TargetType="Entry">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="TextColor" Value="#222222" />
+                <Setter Property="BackgroundColor" Value="#f0f0f0" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="Margin" Value="8" />
+                <Setter Property="HorizontalOptions" Value="FillAndExpand" />
+            </Style>
+
+            <Style TargetType="Slider">
+                <Setter Property="ThumbColor" Value="#2196F3" />
+                <Setter Property="MinimumTrackColor" Value="#90CAF9" />
+                <Setter Property="MaximumTrackColor" Value="#e1e1e1" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="Margin" Value="10,4,10,4" />
+            </Style>
+
+            <Style TargetType="Switch">
+                <Setter Property="OnColor" Value="#2196F3" />
+                <Setter Property="ThumbColor" Value="#ffffff" />
+                <Setter Property="Margin" Value="4" />
+            </Style>
+
+            <Style TargetType="Stepper">
+                <Setter Property="BackgroundColor" Value="#f8f8f8" />
+                <Setter Property="Margin" Value="5" />
+            </Style>
+
+            <Style TargetType="Picker">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="TextColor" Value="#222222" />
+                <Setter Property="BackgroundColor" Value="#f0f0f0" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="Margin" Value="4" />
+            </Style>
+
+            <Style TargetType="Button">
+                <Setter Property="BackgroundColor" Value="#2196F3" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="Margin" Value="8" />
+            </Style>
+            
+            <converters:YearToDateConverter x:Key="YearToDateConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

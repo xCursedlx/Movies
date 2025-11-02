@@ -1,0 +1,61 @@
+﻿
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movies.Views.EditPage"
+              Title="{Binding PageTitle}">
+
+  <ScrollView>
+    <VerticalStackLayout Padding="20" Spacing="20">
+
+      <StackLayout IsVisible="{Binding IsFilm}" Spacing="15">
+
+        <Label Text="Название фильма" FontAttributes="Bold" />
+        <Entry Text="{Binding Movie.Title, Mode=TwoWay}" Placeholder="Введите название" />
+
+        <Label Text="Год выпуска" FontAttributes="Bold" />
+        <Entry Text="{Binding Movie.Year, Mode=TwoWay}" Keyboard="Numeric" Placeholder="Введите год" />
+
+                <Label Text="Рейтинг" FontAttributes="Bold" />
+                <Slider Minimum="0" Maximum="10" Value="{Binding Movie.Rating, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+                    <Label Text="{Binding Movie.Rating, StringFormat='{0:F1}'}" WidthRequest="60" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+
+                    <Label Text="Выпущен" FontAttributes="Bold" />
+        <Switch IsToggled="{Binding Movie.IsReleased, Mode=TwoWay}" />
+
+                <Label Text="Длительность (минуты)" FontAttributes="Bold" />
+                <Stepper Minimum="0" Maximum="300" Increment="5" Value="{Binding Movie.Duration, Mode=TwoWay}" />
+                <Label Text="{Binding Movie.Duration}" WidthRequest="50" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+
+                <Label Text="Жанр" FontAttributes="Bold" />
+        <Picker ItemsSource="{Binding Genres}" SelectedItem="{Binding Movie.Genre, Mode=TwoWay}" />
+
+        <Label Text="Режиссер" FontAttributes="Bold" />
+        <Picker ItemsSource="{Binding Directors}" ItemDisplayBinding="{Binding Name}" SelectedItem="{Binding Movie.Director, Mode=TwoWay}" />
+
+      </StackLayout>
+
+      <StackLayout IsVisible="{Binding IsDirector}" Spacing="15">
+
+        <Label Text="Имя режиссера" FontAttributes="Bold" />
+        <Entry Text="{Binding Director.Name, Mode=TwoWay}" Placeholder="Введите имя" />
+
+        <Label Text="Год рождения" FontAttributes="Bold" />
+        <DatePicker Date="{Binding Director.BirthYear, Converter={StaticResource YearToDateConverter}, Mode=TwoWay}" />
+
+        <Label Text="Активен" FontAttributes="Bold" />
+        <Switch IsToggled="{Binding Director.IsActive, Mode=TwoWay}" />
+
+                <Label Text="Количество наград" FontAttributes="Bold" />
+                <Stepper Minimum="0" Maximum="100" Increment="1" Value="{Binding Director.NumberOfAwards, Mode=TwoWay}" />
+                <Label Text="{Binding Director.NumberOfAwards}" WidthRequest="50" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+
+                <Label Text="Основной жанр" FontAttributes="Bold" />
+        <Picker ItemsSource="{Binding Genres}" SelectedItem="{Binding Director.MainGenre, Mode=TwoWay}" />
+
+      </StackLayout>
+
+      <Button Text="Сохранить" BackgroundColor="#2196F3" TextColor="White" CornerRadius="8" HeightRequest="48" Command="{Binding SaveCommand}" />
+
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>
